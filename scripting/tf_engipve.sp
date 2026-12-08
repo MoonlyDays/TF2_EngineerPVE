@@ -211,7 +211,7 @@ public void OnConfigsExecuted()
 public OnMapStart()
 {
     g_HookHandleSwitchTeams.HookGamerules(Hook_Pre, CTFGameRules_HandleSwitchTeams);
-    g_bIsRoundActive = false;
+    g_bIsRoundActive   = false;
     g_bIsMultiStageMap = false;
     g_flCurrentMapTime = 0.0;
 }
@@ -814,7 +814,7 @@ public Action teamplay_setup_finished(Event event, const char[] name, bool dontB
         // slightly hacky: do not change start time twice (the map would have to have reset anyways)
         g_bIsMultiStageMap = false;
     }
-    g_eTeamRoundTimer  = FindEntityByClassname(-1, "team_round_timer");
+    g_eTeamRoundTimer = FindEntityByClassname(-1, "team_round_timer");
 
     return Plugin_Continue;
 }
@@ -832,7 +832,7 @@ public Action teamplay_point_captured(Event event, const char[] name, bool dontB
 
 public Action teamplay_round_win(Event event, const char[] name, bool dontBroadcast)
 {
-    int FullRound = event.GetInt("full_round");
+    int FullRound    = event.GetInt("full_round");
     g_bIsRoundActive = false;
     g_bIsRoundEnd    = true;
 
@@ -855,7 +855,8 @@ public Action teamplay_round_win(Event event, const char[] name, bool dontBroadc
 public Action teamplay_round_start(Event event, const char[] name, bool dontBroadcast)
 {
     int FullReset = event.GetInt("full_reset");
-    if (FullReset > 0) {
+    if (FullReset > 0)
+    {
         g_bIsMultiStageMap = false;
         g_flCurrentMapTime = 0.0;
     }
