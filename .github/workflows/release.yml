@@ -34,19 +34,6 @@ jobs:
             exit 1
           fi
 
-      - name: Extract release notes from CHANGELOG.md
-        run: |
-          awk -v tag="## ${GITHUB_REF_NAME}" '
-            { sub(/\r$/, "") }
-            $0 == tag { found = 1; next }
-            found && /^## / { exit }
-            found { print }
-          ' CHANGELOG.md > release-notes.md
-          if ! grep -q '[^[:space:]]' release-notes.md; then
-            echo "::error::CHANGELOG.md has no entry for ${GITHUB_REF_NAME}"
-            exit 1
-          fi
-
       - name: Fetch dependency includes
         run: |
           mkdir -p include
@@ -71,4 +58,4 @@ jobs:
         uses: softprops/action-gh-release@v3.0.5
         with:
           files: tf_engipve.zip
-          body_path: release-notes.md
+          generate_release_notes: true

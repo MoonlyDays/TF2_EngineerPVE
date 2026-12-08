@@ -36,4 +36,4 @@ To contribute to this project, submit a pull request with your proposed changes.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Compiled builds are on the [releases page](https://github.com/MoonlyDays/TF2_EngineerPVE/releases).
+Release notes and compiled builds are on the [releases page](https://github.com/MoonlyDays/TF2_EngineerPVE/releases).
