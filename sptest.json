@@ -1,0 +1,9 @@
+{
+  "version": "1.12",
+  "gameRoot": ".",
+  "includes": [
+    "https://github.com/FlaminSarge/tf2attributes/releases/latest/download/tf2attributes.inc",
+    "https://github.com/nosoop/SM-TFEconData/releases/latest/download/tf_econ_data.inc",
+    "https://raw.githubusercontent.com/asherkin/TF2Items/master/pawn/tf2items.inc"
+  ]
+}
