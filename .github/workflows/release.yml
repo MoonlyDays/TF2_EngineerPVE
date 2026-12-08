@@ -29,8 +29,8 @@ jobs:
 
       - name: Check tag matches PLUGIN_VERSION
         run: |
-          if [ "${{ steps.setup-sp.outputs.version-file }}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match PLUGIN_VERSION ${{ steps.setup-sp.outputs.version-file }}"
+          if [ "${{ steps.setup-sp.outputs.plugin-version }}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match PLUGIN_VERSION ${{ steps.setup-sp.outputs.plugin-version }}"
             exit 1
           fi
 
