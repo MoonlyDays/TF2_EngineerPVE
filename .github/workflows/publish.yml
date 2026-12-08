@@ -1,20 +1,24 @@
-name: Release
+name: Publish
 
 on:
-  push:
-    tags:
-      - '*.*.*'
+  release:
+    types: [ published ]
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  release:
-    name: Build and publish release
+  build:
+    name: Build and upload package
     runs-on: ubuntu-latest
 
     env:
       GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -29,8 +33,8 @@ jobs:
 
       - name: Check tag matches PLUGIN_VERSION
         run: |
-          if [ "${{ steps.setup-sp.outputs.plugin-version }}" != "${GITHUB_REF_NAME}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match PLUGIN_VERSION ${{ steps.setup-sp.outputs.plugin-version }}"
+          if [ "${{ steps.setup-sp.outputs.plugin-version }}" != "${RELEASE_TAG}" ]; then
+            echo "::error::Tag ${RELEASE_TAG} doesn't match PLUGIN_VERSION ${{ steps.setup-sp.outputs.plugin-version }}"
             exit 1
           fi
 
@@ -54,8 +58,5 @@ jobs:
           cp scripting/tf_engipve.sp package/addons/sourcemod/scripting/
           cd package && zip -r ../tf_engipve.zip addons
 
-      - name: Publish release
-        uses: softprops/action-gh-release@v3.0.5
-        with:
-          files: tf_engipve.zip
-          generate_release_notes: true
+      - name: Upload package
+        run: gh release upload "${RELEASE_TAG}" tf_engipve.zip --clobber
