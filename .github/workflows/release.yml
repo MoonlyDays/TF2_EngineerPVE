@@ -1,0 +1,61 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup SourcePawn compiler
+        id: setup-sp
+        uses: rumblefrog/setup-sp@v1.3.1
+        with:
+          version: '1.12.x'
+          version-file: scripting/tf_engipve.sp
+          define-name: PLUGIN_VERSION
+
+      - name: Check tag matches PLUGIN_VERSION
+        run: |
+          if [ "${{ steps.setup-sp.outputs.version-file }}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} doesn't match PLUGIN_VERSION ${{ steps.setup-sp.outputs.version-file }}"
+            exit 1
+          fi
+
+      - name: Fetch dependency includes
+        run: |
+          mkdir -p include
+          gh release download -R FlaminSarge/tf2attributes -p tf2attributes.inc -D include
+          gh release download -R nosoop/SM-TFEconData -p tf_econ_data.inc -D include
+          curl -fsSL -o include/tf2items.inc https://raw.githubusercontent.com/asherkin/TF2Items/master/pawn/tf2items.inc
+
+      - name: Compile plugin
+        run: |
+          mkdir -p package/addons/sourcemod/plugins
+          spcomp -i include scripting/tf_engipve.sp -o package/addons/sourcemod/plugins/tf_engipve.smx
+
+      - name: Build package
+        run: |
+          mkdir -p package/addons/sourcemod/{gamedata,configs,scripting}
+          cp gamedata/tf2.engipve.txt package/addons/sourcemod/gamedata/
+          cp configs/tf_engipve.cfg package/addons/sourcemod/configs/
+          cp scripting/tf_engipve.sp package/addons/sourcemod/scripting/
+          cd package && zip -r ../tf_engipve.zip addons
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3.0.5
+        with:
+          files: tf_engipve.zip
+          generate_release_notes: true
